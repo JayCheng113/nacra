@@ -1,0 +1,75 @@
+{
+  "$id": "nacra/schemas/adapter/describe.result.json",
+  "additionalProperties": false,
+  "description": "Result of ``describe`` (no params). ``name`` and ``version`` are required; unknown keys are\nerrors (every model here except :class:`~nacra.core.models.Outcome` is strict).\n\n``ports``: how many loopback ports the adapter needs for this trial (its environment server,\nsay). The worker allocates them from its ``worker.loopback_ports`` range for the attempt and\nsends them with the slot index in ``PrepareParams`` (also as ``NACRA_PORTS`` and\n``NACRA_SLOT``). Left out of the answer while 0, so an adapter that asks for none answers as\nbefore (an older worker refuses the key).",
+  "properties": {
+    "agents": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Agents",
+      "type": "array"
+    },
+    "capabilities": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Capabilities",
+      "type": "array"
+    },
+    "credential_paths": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Credential Paths",
+      "type": "array"
+    },
+    "harness_versions": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Harness Versions",
+      "type": "array"
+    },
+    "lock_hash": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Lock Hash"
+    },
+    "name": {
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+      "title": "Name",
+      "type": "string"
+    },
+    "ports": {
+      "default": 0,
+      "maximum": 64,
+      "minimum": 0,
+      "title": "Ports",
+      "type": "integer"
+    },
+    "protocol": {
+      "const": "nacra-adapter/1",
+      "default": "nacra-adapter/1",
+      "title": "Protocol",
+      "type": "string"
+    },
+    "version": {
+      "title": "Version",
+      "type": "string"
+    }
+  },
+  "required": [
+    "name",
+    "version"
+  ],
+  "title": "AdapterDescription",
+  "type": "object"
+}

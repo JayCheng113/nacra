@@ -1,0 +1,49 @@
+# Example campaign with a Harbor arm. Every name, number and rule in here is a placeholder.
+#
+# Harbor runs each trial's environment in a container, so only workers with a container runtime
+# (Docker, Podman or another OCI runtime) take these trials; on other hosts they stay queued, and
+# `nacra explain <trial>` says why. The tasks need Harbor's layout (environment/Dockerfile,
+# tests/test.sh) and the label this file selects (suite: my-harbor-suite, from task.toml [metadata]
+# or `nacra task import --label suite=my-harbor-suite`); until a task has it, the dry run creates
+# nothing and warns that no task has those labels. The arm uses one of YOUR accounts, registered
+# first, for example:
+#
+#   nacra task import path/to/my-task --label suite=my-harbor-suite
+#   nacra account add my-api-key --provider openrouter --env OPENROUTER_API_KEY
+#   nacra campaign apply campaign-harbor.yaml               # dry run: shows the plan
+version: 1
+name: example-harbor
+description: A command arm and a Harbor arm on a task suite in Harbor's layout.
+
+tasks:
+  labels:
+    suite: my-harbor-suite        # your tasks in Harbor's layout
+
+arms:
+  - name: model-a
+    harness:
+      kind: command
+      command: ["python3", "environment/agent.py"]
+    model: model-a
+    k: 4
+  - name: model-b
+    harness:
+      kind: harbor
+      version: "0.27.0"           # pin an exact harness version
+      agent: terminus-2
+    model: model-b
+    accounts: [my-api-key]        # one of YOUR accounts (registered with `nacra account add`)
+    k: 4
+
+policies:
+  placement: [timing_needs_ssd]
+  qualify: [pass_rate_band]
+  confirm: [confirm_completed]
+
+params:
+  x: 0.5
+  y: 0.5
+
+stop_when: decided
+budget:
+  max_concurrent: 8

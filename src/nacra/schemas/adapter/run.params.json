@@ -1,0 +1,16 @@
+{
+  "$id": "nacra/schemas/adapter/run.params.json",
+  "additionalProperties": false,
+  "properties": {
+    "timeout_s": {
+      "exclusiveMinimum": 0,
+      "title": "Timeout S",
+      "type": "number"
+    }
+  },
+  "required": [
+    "timeout_s"
+  ],
+  "title": "RunParams",
+  "type": "object"
+}

@@ -1,0 +1,41 @@
+# Contributing to Nacra
+
+Thank you for your interest in contributing to **Nacra**!
+
+## Development Setup
+
+Nacra uses [`uv`](https://docs.astral.sh/uv/) for dependency management and Python 3.11+.
+
+```bash
+git clone https://github.com/mendotaAI/nacra.git
+cd nacra
+uv sync --all-groups
+```
+
+## Running Checks
+
+Before opening a pull request, please verify linting, formatting, and the test suite:
+
+```bash
+uv run ruff check src tests
+uv run ruff format --check src tests
+uv run pytest -q
+```
+
+## Design Principles
+
+Please review [docs/design.md](docs/design.md) and [docs/architecture.md](docs/architecture.md) before proposing architectural changes. Key invariants we preserve across all PRs:
+
+1. **Policy neutrality:** Mechanisms belong in core; evaluation rules belong in user-authored CEL policies.
+2. **Evidence integrity:** Non-genuine verdicts (`PENDING`, `VOID`, `INFRA`, `STALE`) must never carry numeric rewards.
+3. **Human-only safety gates:** Destructive administrative actions, plan approvals, and verdict ratifications remain human-only and are never exposed over MCP.
+4. **No secrets in logs or bundles:** Credentials live in `tmpfs` and spools are scrubbed before upload.
+
+## Pull Requests
+
+- Keep PRs focused and include unit or integration tests for new behavior.
+- For large changes or new adapters, please open an issue first to discuss the design.
+
+## License
+
+By contributing, you agree that your contributions will be licensed under the [Apache License 2.0](LICENSE).

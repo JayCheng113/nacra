@@ -1,0 +1,131 @@
+[project]
+name = "nacra"
+version = "0.1.0.dev0"
+description = "An open, agent-native control plane for agent evaluation and data generation runs."
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+authors = [{ name = "Mendota AI" }]
+keywords = ["evaluation", "agents", "benchmarks", "rollouts", "mcp", "harbor"]
+classifiers = [
+  "Development Status :: 2 - Pre-Alpha",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Science/Research",
+  "Operating System :: POSIX :: Linux",
+  "Operating System :: MacOS",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+  "Topic :: Software Development :: Testing",
+]
+# Every v0.1 runtime dependency is declared here up front so that module owners never
+# need to edit this file during the parallel build phase. See docs/INTERFACES.md.
+dependencies = [
+  "pydantic>=2.7",          # core models, API schemas
+  "typer>=0.12",            # cli
+  "fastapi>=0.115",         # control: HTTP API
+  "uvicorn>=0.30",          # control: ASGI server for nacrad
+  "httpx>=0.27",            # control client, worker uploads
+  "pyyaml>=6.0",            # campaign.yaml, config.yaml
+  "mcp>=2.3,<3",            # official MCP Python SDK; FastMCP is named MCPServer in 2.x
+  "blake3>=1.0",            # digests, op ids, event hash chain, CAS keys
+  "pyzstd>=0.16",           # seekable zstd bundles (SeekableZstdFile)
+  "cel-python>=0.5",        # CEL policy engine (import celpy)
+  "duckdb>=1.1",            # catalog queries
+  "pyarrow>=17",            # Parquet catalog tables
+  "opendal>=0.46",          # blob backends: fs, S3, R2, B2, GCS, ...
+]
+
+[project.urls]
+Homepage = "https://github.com/mendotaAI/nacra"
+Repository = "https://github.com/mendotaAI/nacra"
+Issues = "https://github.com/mendotaAI/nacra/issues"
+
+[project.scripts]
+nacra = "nacra.cli.main:app"
+nacrad = "nacra.control.daemon:main"
+
+[dependency-groups]
+dev = [
+  "pytest>=8.2",
+  "pytest-asyncio>=0.24",
+  "ruff>=0.6",
+]
+
+[build-system]
+requires = ["hatchling>=1.26"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/nacra"]
+
+# The examples ship inside the package (nacra/_examples): `nacra examples DIR` copies them out.
+[tool.hatch.build.targets.wheel.force-include]
+"examples" = "nacra/_examples"
+"AGENTS.md" = "nacra/_examples/AGENTS.md"
+
+[tool.hatch.build.targets.sdist]
+include = ["src/nacra", "docs", "examples", "tests", "README.md", "CHANGELOG.md", "LICENSE", "AGENTS.md"]
+
+# ---------------------------------------------------------------------------- pytest
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["tests"]
+addopts = "-ra --strict-markers --import-mode=importlib"
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+markers = [
+  "e2e: end-to-end tests that start nacrad, a worker and an adapter in-process",
+  "slow: tests that take more than a few seconds",
+  "docker: tests that need a working Docker daemon (skipped when absent)",
+  "network: tests that need network access (never required in CI)",
+]
+filterwarnings = [
+  "error::pytest.PytestUnraisableExceptionWarning",
+]
+
+# ---------------------------------------------------------------------------- ruff
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+src = ["src", "tests"]
+extend-exclude = [".venv", "build", "dist"]
+
+[tool.ruff.lint]
+select = [
+  "E",    # pycodestyle errors
+  "W",    # pycodestyle warnings
+  "F",    # pyflakes
+  "I",    # isort
+  "B",    # bugbear
+  "UP",   # pyupgrade
+  "SIM",  # simplify
+  "RUF",  # ruff-specific
+  "S",    # bandit (security)
+  "T20",  # no print in library code
+]
+ignore = [
+  "S101",   # assert is fine in tests and for invariants
+  "S603",   # subprocess without shell is the expected pattern (adapters, git)
+  "S607",   # partial executable paths (git, uv, docker) are resolved from PATH by design
+  "RUF012", # pydantic models use mutable class-level defaults safely
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S", "T20"]
+"src/nacra/cli/**" = ["T20"]
+"src/nacra/adapters/nemogym.py" = ["B904", "E501", "S110", "S310", "SIM102", "SIM105", "SIM115"]
+"src/nacra/adapters/openenv.py" = ["B904", "E501", "S110", "S310", "SIM105", "SIM115"]
+"src/nacra/adapters/openenv_driver.py" = ["B904", "E501", "S110", "S310", "SIM105", "SIM115", "T201"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["nacra"]
+known-third-party = ["mcp"]  # tests/mcp would otherwise make a bare `import mcp` look first-party
+
+[tool.ruff.format]
+quote-style = "double"

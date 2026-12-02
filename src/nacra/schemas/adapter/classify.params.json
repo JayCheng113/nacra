@@ -1,0 +1,143 @@
+{
+  "$defs": {
+    "Outcome": {
+      "additionalProperties": true,
+      "description": "What the adapter reports (``result.json``). Not a verdict; extra keys are preserved.\n\nNumbers must be finite: a NaN or infinite ``reward``, ``duration_s``, metric or extra value is a\nvalidation error (JSON cannot carry it, and no verdict can rest on it).",
+      "properties": {
+        "duration_s": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Duration S"
+        },
+        "error": {
+          "anyOf": [
+            {
+              "maxLength": 4096,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Error"
+        },
+        "exit_code": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Exit Code"
+        },
+        "metrics": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": "Metrics",
+          "type": "object"
+        },
+        "passed": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Passed"
+        },
+        "reward": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reward"
+        },
+        "status": {
+          "$ref": "#/$defs/OutcomeStatus"
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "title": "Outcome",
+      "type": "object"
+    },
+    "OutcomeStatus": {
+      "enum": [
+        "completed",
+        "error",
+        "timeout",
+        "cancelled"
+      ],
+      "title": "OutcomeStatus",
+      "type": "string"
+    }
+  },
+  "$id": "nacra/schemas/adapter/classify.params.json",
+  "additionalProperties": false,
+  "properties": {
+    "exit_code": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Exit Code"
+    },
+    "outcome": {
+      "$ref": "#/$defs/Outcome"
+    },
+    "stderr_tail": {
+      "default": "",
+      "maxLength": 16384,
+      "title": "Stderr Tail",
+      "type": "string"
+    }
+  },
+  "required": [
+    "outcome"
+  ],
+  "title": "ClassifyParams",
+  "type": "object"
+}

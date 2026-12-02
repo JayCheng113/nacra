@@ -1,0 +1,15 @@
+{
+  "$id": "nacra/schemas/adapter/collect.params.json",
+  "additionalProperties": false,
+  "properties": {
+    "output_dir": {
+      "title": "Output Dir",
+      "type": "string"
+    }
+  },
+  "required": [
+    "output_dir"
+  ],
+  "title": "CollectParams",
+  "type": "object"
+}

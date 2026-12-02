@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "nacra/schemas/trajectory-openai-messages-1.json",
+  "title": "Reference trajectory format openai-messages, version 1",
+  "description": "Optional. A trajectory an adapter tags trajectory_format=openai-messages, trajectory_format_version=1: the conversation as OpenAI chat messages, plus one entry per environment step with its action, observation and reward. Nacra records the tag and checks nothing; any other format may be used under another tag.",
+  "type": "object",
+  "required": ["messages"],
+  "properties": {
+    "messages": {
+      "type": "array",
+      "description": "OpenAI chat-completions messages in order (role system, user, assistant or tool).",
+      "items": {
+        "type": "object",
+        "required": ["role"],
+        "properties": {
+          "role": {"enum": ["system", "user", "assistant", "tool"]},
+          "content": {"type": ["string", "array", "null"]},
+          "tool_calls": {"type": "array"},
+          "tool_call_id": {"type": "string"},
+          "name": {"type": "string"}
+        }
+      }
+    },
+    "steps": {
+      "type": "array",
+      "description": "One entry per environment step.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "index": {"type": "integer", "minimum": 0},
+          "message_index": {"type": "integer", "minimum": 0, "description": "The assistant message that took the action."},
+          "action": {},
+          "observation": {},
+          "reward": {"type": ["number", "null"]},
+          "done": {"type": "boolean"}
+        }
+      }
+    },
+    "reward": {"type": ["number", "null"], "description": "The episode's reward, as the outcome reports it."},
+    "metadata": {"type": "object"}
+  }
+}

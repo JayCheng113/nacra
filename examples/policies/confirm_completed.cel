@@ -1,0 +1,4 @@
+// hook: confirm
+// description: Example only. Ratify the outcome-derived verdict automatically when the harness completed.
+// fix: Review the trial and ratify or re-propose its verdict by hand.
+outcome.status == "completed"

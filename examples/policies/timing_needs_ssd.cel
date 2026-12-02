@@ -1,0 +1,4 @@
+// hook: placement
+// description: Example only. Tasks you label timing=sensitive run only on hosts whose work disk probed as SSD.
+// fix: Run this task on a host whose work disk is an SSD (see `nacra explain <trial>`), or change the task's timing label.
+!("timing" in task.labels && task.labels.timing == "sensitive") || host.facts.work_disk.kind == "ssd"

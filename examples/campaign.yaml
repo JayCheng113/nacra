@@ -1,0 +1,48 @@
+# Example campaign spec. Every name, number and rule in here is a placeholder: Nacra ships no
+# thresholds, qualification rules, placement rules or model names of its own.
+#
+# It runs on any laptop: the command harness needs no container runtime and no account. With the
+# files `nacra examples <dir>` writes:
+#
+#   nacra task import <dir>/tasks/hello --name hello
+#   nacra policy put <dir>/policies/*.cel                   # the policies bound below
+#   nacra campaign apply <dir>/campaign.yaml                # dry run: shows the plan
+#   nacra campaign apply <dir>/campaign.yaml --apply        # apply it
+#
+# campaign-harbor.yaml shows an arm that runs a Harbor agent in a container.
+version: 1
+name: example
+description: Two arms on a toy task suite.
+
+tasks:
+  labels:
+    suite: toy                    # every task labelled suite=toy (task.toml [metadata])
+
+arms:
+  - name: model-a
+    harness:
+      kind: command               # any program that writes $NACRA_OUTPUT_DIR/result.json
+      command: ["python3", "environment/agent.py"]  # run in the task dir; the worker must allow python3
+    model: model-a                # opaque to Nacra; the program sees it as NACRA_MODEL
+    k: 4
+  - name: model-b
+    harness:
+      kind: command
+      command: ["python3", "environment/agent.py"]
+    model: model-b
+    k: 4
+
+policies:                         # by name: `nacra policy put` or policies/<name>.cel; see policies/
+  placement: [timing_needs_ssd]
+  qualify: [pass_rate_band]
+  confirm: [confirm_completed]    # ratifies the verdict of a completed trial; without a confirm
+                                  # policy verdicts stay PENDING until `nacra verdict ratify`
+
+params:                           # constants your policies read as params.<name>
+  x: 0.5
+  y: 0.5
+
+stop_when: decided                # stop a task (all its arms) once its qualify result cannot change
+budget:
+  max_concurrent: 8
+# members: [bob]                  # other users who may control this campaign (you created it)

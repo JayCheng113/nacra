@@ -1,0 +1,5 @@
+// hook: approval
+// description: Example only. A plan an agent session made that creates command-harness trials needs a
+// description: human owner: a command harness runs its program, and the task's code, on the workers.
+// fix: Ask a human owner to approve the plan (nacra approve <plan>), or have a human apply it.
+principal.is_agent && "command" in plan.harnesses ? "owner" : "controller"

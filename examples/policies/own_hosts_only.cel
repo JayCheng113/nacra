@@ -1,0 +1,9 @@
+// hook: placement
+// description: Example only. Trials run only on hosts their launcher registered, even where another
+// description: user's worker accepts them (worker.accept_from), so no one else's worker runs your
+// description: trials or reports their outcomes. Bind it in a campaign's policies.placement; to make
+// description: it hold against your own agents too, list it in config.yaml
+// description: policies.required.placement (then only a human may write it).
+// fix: Run a worker registered with your own token (nacra worker), or ask a human whether this
+// fix: campaign may run on other users' hosts.
+has(host.user) && has(launcher.user) && host.user == launcher.user

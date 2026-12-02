@@ -1,0 +1,39 @@
+{
+  "$id": "nacra/schemas/adapter/prepare.result.json",
+  "additionalProperties": false,
+  "properties": {
+    "lock_hash": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Lock Hash"
+    },
+    "notes": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Notes",
+      "type": "array"
+    },
+    "ready": {
+      "default": true,
+      "title": "Ready",
+      "type": "boolean"
+    },
+    "transforms": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Transforms",
+      "type": "array"
+    }
+  },
+  "title": "PrepareResult",
+  "type": "object"
+}

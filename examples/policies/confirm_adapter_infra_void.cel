@@ -1,0 +1,8 @@
+// hook: confirm
+// description: Example only. Ratify the outcome-derived verdict automatically when the trial's
+// description: classification says it does not count: VOID with its reason, or any not-retryable INFRA,
+// description: the adapter's (an environment that cannot start, a task the harness cannot run) or the
+// description: worker's (invalid-outcome, commit-refused, ...). Without it each such trial waits for a
+// description: human. A retryable INFRA is requeued, not ratified.
+// fix: Review the trial (nacra trials get <trial>) and ratify or re-propose its verdict by hand.
+classification.kind == "void" || (classification.kind == "infra" && !classification.retryable)

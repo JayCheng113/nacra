@@ -1,0 +1,6 @@
+// hook: verdict
+// description: Example only. Separation of duties for teams: nobody ratifies a verdict on a task
+// description: version they authored. Verdict policies run at proposal and at ratification
+// description: (transition.stage); this one only constrains ratification.
+// fix: Ask another owner to ratify (nacra verdict ratify <trial>), or remove this policy from the campaign for a solo setup.
+transition.stage != "ratify" || !has(task.author) || principal.user != task.author

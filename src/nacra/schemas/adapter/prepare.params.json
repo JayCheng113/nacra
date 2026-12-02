@@ -1,0 +1,348 @@
+{
+  "$defs": {
+    "EvidenceKind": {
+      "description": "What a trial runs: the agent under test, the reference solution, or nothing at all.",
+      "enum": [
+        "agent",
+        "oracle",
+        "nop"
+      ],
+      "title": "EvidenceKind",
+      "type": "string"
+    },
+    "HarnessSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "agent": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Agent"
+        },
+        "agent_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Agent Version"
+        },
+        "command": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Command"
+        },
+        "kind": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+          "title": "Kind",
+          "type": "string"
+        },
+        "options": {
+          "additionalProperties": true,
+          "title": "Options",
+          "type": "object"
+        },
+        "transforms": {
+          "items": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+            "type": "string"
+          },
+          "title": "Transforms",
+          "type": "array"
+        },
+        "version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Version"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "title": "HarnessSpec",
+      "type": "object"
+    },
+    "MaterializedCredential": {
+      "additionalProperties": false,
+      "description": "Where the worker placed one leased credential for this trial. Paths only, never values.",
+      "properties": {
+        "account": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+          "title": "Account",
+          "type": "string"
+        },
+        "base_url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Base Url"
+        },
+        "env": {
+          "items": {
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,127}$",
+            "type": "string"
+          },
+          "title": "Env",
+          "type": "array"
+        },
+        "files": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Files",
+          "type": "array"
+        },
+        "home": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Home"
+        },
+        "provider": {
+          "title": "Provider",
+          "type": "string"
+        }
+      },
+      "required": [
+        "account",
+        "provider"
+      ],
+      "title": "MaterializedCredential",
+      "type": "object"
+    },
+    "TrialSpec": {
+      "additionalProperties": false,
+      "description": "The immutable request part of a trial. ``setup_timeout_s`` (the arm's, see :class:`Arm`)\nis left out of its form, and of :meth:`arm_hash`, while unset, so trial keys of arms without\none are unchanged.",
+      "properties": {
+        "accounts": {
+          "items": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+            "type": "string"
+          },
+          "title": "Accounts",
+          "type": "array"
+        },
+        "arm": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+          "title": "Arm",
+          "type": "string"
+        },
+        "campaign": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Campaign"
+        },
+        "dep_key": {
+          "title": "Dep Key",
+          "type": "string"
+        },
+        "env": {
+          "patternProperties": {
+            "^[A-Za-z_][A-Za-z0-9_]{0,127}$": {
+              "type": "string"
+            }
+          },
+          "title": "Env",
+          "type": "object"
+        },
+        "harness": {
+          "$ref": "#/$defs/HarnessSpec"
+        },
+        "index": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Index",
+          "type": "integer"
+        },
+        "kind": {
+          "$ref": "#/$defs/EvidenceKind",
+          "default": "agent"
+        },
+        "max_attempts": {
+          "default": 3,
+          "minimum": 1,
+          "title": "Max Attempts",
+          "type": "integer"
+        },
+        "model": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Model"
+        },
+        "setup_timeout_s": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Setup Timeout S"
+        },
+        "task": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+          "title": "Task",
+          "type": "string"
+        },
+        "task_version": {
+          "title": "Task Version",
+          "type": "string"
+        },
+        "timeout_s": {
+          "default": 3600,
+          "exclusiveMinimum": 0,
+          "title": "Timeout S",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "arm",
+        "task",
+        "task_version",
+        "dep_key",
+        "harness"
+      ],
+      "title": "TrialSpec",
+      "type": "object"
+    }
+  },
+  "$id": "nacra/schemas/adapter/prepare.params.json",
+  "additionalProperties": false,
+  "description": "``slot`` and ``ports`` are sent only to an adapter that asked for ports (``describe``'s\n``ports``): left out while unset, so a strict adapter built on an older library still reads the\nparams (``NACRA_SLOT`` is in ``env`` for every adapter).",
+  "properties": {
+    "attempt": {
+      "minimum": 1,
+      "title": "Attempt",
+      "type": "integer"
+    },
+    "credentials": {
+      "items": {
+        "$ref": "#/$defs/MaterializedCredential"
+      },
+      "title": "Credentials",
+      "type": "array"
+    },
+    "env": {
+      "patternProperties": {
+        "^[A-Za-z_][A-Za-z0-9_]{0,127}$": {
+          "type": "string"
+        }
+      },
+      "title": "Env",
+      "type": "object"
+    },
+    "labels": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "Labels",
+      "type": "object"
+    },
+    "output_dir": {
+      "title": "Output Dir",
+      "type": "string"
+    },
+    "ports": {
+      "items": {
+        "type": "integer"
+      },
+      "title": "Ports",
+      "type": "array"
+    },
+    "slot": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Slot"
+    },
+    "spec": {
+      "$ref": "#/$defs/TrialSpec"
+    },
+    "task_dir": {
+      "title": "Task Dir",
+      "type": "string"
+    },
+    "trial_id": {
+      "title": "Trial Id",
+      "type": "string"
+    },
+    "work_dir": {
+      "title": "Work Dir",
+      "type": "string"
+    }
+  },
+  "required": [
+    "trial_id",
+    "attempt",
+    "spec",
+    "task_dir",
+    "work_dir",
+    "output_dir"
+  ],
+  "title": "PrepareParams",
+  "type": "object"
+}

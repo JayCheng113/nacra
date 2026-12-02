@@ -1,0 +1,6 @@
+// hook: verdict
+// description: Example only. An agent that proposes VOID must cite a ratified decision (D-n), even for
+// description: a trial that is still PENDING (the core asks for one only on edges that need it).
+// fix: Propose a decision with decision_propose, have a human owner ratify it (nacra decision ratify D-n), then propose the verdict again with decision=<D-n>.
+!(principal.is_agent && transition.to == "VOID")
+  || (has(transition.decision_state) && transition.decision_state == "ratified")

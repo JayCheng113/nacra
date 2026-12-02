@@ -1,0 +1,23 @@
+# Python / uv
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# local Nacra state used during development (never commit a home dir)
+.nacra/
+*.db
+*.db-wal
+*.db-shm
+
+# editors / OS
+.idea/
+.vscode/
+.DS_Store

@@ -1,0 +1,5 @@
+// hook: qualify
+// description: Example only. A task qualifies when either arm's genuine pass rate is at most params.x / params.y.
+// fix: Adjust params.x / params.y in the campaign spec, or the task itself.
+arm("model-a").genuine > 0 && arm("model-b").genuine > 0 &&
+  (arm("model-a").genuine_pass_rate <= params.x || arm("model-b").genuine_pass_rate <= params.y)

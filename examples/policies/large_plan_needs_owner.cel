@@ -1,0 +1,19 @@
+// hook: approval
+// description: Example only. A plan that creates more trials than params.owner_above needs a human
+// description: owner. A plan that only creates up to params.auto_up_to trials and cancels nothing is
+// description: auto-class (applied like controller-class in v0.1: whoever holds the controller lease
+// description: applies it). (Nacra has no cost estimate of a plan: spending is bounded while the
+// description: trials run, by the campaign's budget.max_usd and the tokens' max_usd_per_day.)
+// description: These are sizes of one plan, not totals: several small plans (k raised step by step,
+// description: arms or tasks added one at a time) each stay under params.owner_above. To bound what a
+// description: campaign asks for, compare plan.create + plan.keep (the trials it asks for once the plan
+// description: applies; ended trials it no longer asks for are not counted) with the threshold instead.
+// description: The thresholds come from the spec: whoever applies it chooses them. On an applied
+// description: campaign that binds this policy an agent session may not change params or budget
+// description: (core.principal.human_only), but whoever applies a new campaign sets them freely: as
+// description: a guard against agents' own campaigns, copy it with fixed numbers in place of params
+// description: and bind it through policies.required.
+// fix: Ask a human owner to approve the plan (nacra approve <plan>).
+has(params.owner_above) && plan.create > params.owner_above
+  ? "owner"
+  : (plan.cancel == 0 && has(params.auto_up_to) && plan.create <= params.auto_up_to ? "auto" : "controller")

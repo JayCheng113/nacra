@@ -1,0 +1,57 @@
+{
+  "$defs": {
+    "ClassKind": {
+      "enum": [
+        "ok",
+        "infra",
+        "void"
+      ],
+      "title": "ClassKind",
+      "type": "string"
+    }
+  },
+  "$id": "nacra/schemas/adapter/classify.result.json",
+  "additionalProperties": false,
+  "description": "The adapter's ``classify`` result: does this outcome count, and if not, why. An ``ok``\nclassification carries no reason, retry or cooldown (an adapter's result with a reason on ``ok``\nis refused; a stored record that has one still loads). An adapter's ``infra`` or ``void`` reason\nis stripped of surrounding whitespace, format characters (a zero-width space) and unassigned\ncode points (:func:`nacra.core.text.strip_invisible_edges`) and refused when that leaves nothing\na reader can see (empty, or only zero-width and other invisible characters:\n:func:`nacra.core.text.has_visible`; a stored record with a blank one still loads).",
+  "properties": {
+    "account_cooldown_until": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Account Cooldown Until"
+    },
+    "kind": {
+      "$ref": "#/$defs/ClassKind"
+    },
+    "reason": {
+      "anyOf": [
+        {
+          "maxLength": 200,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Reason"
+    },
+    "retryable": {
+      "default": false,
+      "title": "Retryable",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "kind"
+  ],
+  "title": "Classification",
+  "type": "object"
+}

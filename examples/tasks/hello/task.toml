@@ -1,0 +1,6 @@
+version = "1.0"
+
+[metadata]
+# Labels. The example campaign selects the tasks labelled suite=toy.
+suite = "toy"
+difficulty = "easy"
