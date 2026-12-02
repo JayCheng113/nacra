@@ -1,5 +1,11 @@
 <p align="center">
-  <img src="docs/assets/nacra-logo.png" alt="Nacra — Open-Source Control Plane for Agent Evaluation &amp; RL Environments" width="680">
+  <img src="docs/assets/nacra-logo.png" alt="Nacra Logo" width="170">
+</p>
+
+<h1 align="center">Nacra</h1>
+
+<p align="center">
+  <strong>Open-Source Control Plane for Agent Evaluation &amp; RL Environments</strong>
 </p>
 
 <p align="center">
