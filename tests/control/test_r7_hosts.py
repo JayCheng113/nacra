@@ -149,8 +149,7 @@ def test_a_valid_other_version_is_quoted_and_marked_untrusted(env: Env) -> None:
     registered = env.api(WORKER).register_host(facts, env.op("host.register"))
     (warning,) = [w for w in registered.warnings if "upgrade the older side" in w]
     assert warning.startswith(
-        f'host old-host runs nacra "0.0.9+local.1" (reported by its worker, untrusted), '
-        f"nacrad {__version__}"
+        f'host old-host runs nacra "0.0.9+local.1" (reported by its worker, untrusted), nacrad {__version__}'
     )
     (item,) = [a for a in env.api(ALICE).brief().attention if a.subject == registered.result.id]
     assert item.untrusted and '"0.0.9+local.1"' in item.summary

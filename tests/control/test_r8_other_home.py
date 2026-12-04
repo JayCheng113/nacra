@@ -55,9 +55,7 @@ def test_a_token_of_another_home_names_the_other_home(http: TestClient, env: Env
     with pytest.raises(Unauthorized) as info:
         client.brief()
     err = info.value
-    assert err.message.startswith(
-        "unknown token: the nacrad at http://testserver serves another Nacra home"
-    )
+    assert err.message.startswith("unknown token: the nacrad at http://testserver serves another Nacra home")
     assert served in err.message and "home_0000000000000000" in err.message
     assert err.details["reason"] == "other_home" and err.details["server_home_id"] == served
     assert "NACRA_URL" in err.details["fix"] and "NACRA_HOME" in err.details["fix"]

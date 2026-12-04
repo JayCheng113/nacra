@@ -343,9 +343,7 @@ def test_nacrad_compares_a_registering_hosts_version_and_brief_names_skewed_host
             host_facts(f"host-n{n}").model_copy(update={"nacra_version": NEW}), env.op("host.register")
         )
     (many,) = [a for a in env.api(ALICE).brief().attention if a.subject == "hosts"]
-    assert many.summary.startswith(
-        f'7 hosts run another nacra than nacrad ({__version__}): host-b ("{OLD}")'
-    )
+    assert many.summary.startswith(f'7 hosts run another nacra than nacrad ({__version__}): host-b ("{OLD}")')
     assert many.untrusted
     assert "and 2 more" in many.summary
     env.api(ALICE).host_drain(skewed.result.id, env.op("host.drain"))  # a drained host is not named
@@ -439,8 +437,7 @@ def test_another_build_of_the_same_version_is_named_not_a_proxy(http: TestClient
     owner._server_version = None
     older = owner.version_note()
     assert older is not None and older.startswith(
-        f"nacrad at http://testserver runs an older build of nacra {__version__}: it reports no API "
-        "revision"
+        f"nacrad at http://testserver runs an older build of nacra {__version__}: it reports no API revision"
     )
     with pytest.raises(NotFound) as unknown:
         owner.host_forget("h_01JD3Z7K2M8Q4W5X6Y7Z8A9B0C", op_id="host.forget:x")
@@ -484,9 +481,7 @@ def test_nacrad_compares_a_hosts_api_revision_when_the_versions_match(env: Env) 
     assert any(w.startswith(note) for w in skewed.warnings)
     (item,) = [a for a in env.api(ALICE).brief().attention if a.subject == skewed.result.id]
     assert item.untrusted and item.summary.startswith(note)
-    api.register_host(
-        host_facts("host-y").model_copy(update={"nacra_version": OLD}), env.op("host.register")
-    )
+    api.register_host(host_facts("host-y").model_copy(update={"nacra_version": OLD}), env.op("host.register"))
     (many,) = [a for a in env.api(ALICE).brief().attention if a.subject == "hosts"]
     assert many.summary.startswith(
         f"2 hosts run another nacra than nacrad ({__version__}, API revision {api_revision()}): "

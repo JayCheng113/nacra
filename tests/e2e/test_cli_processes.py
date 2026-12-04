@@ -63,9 +63,7 @@ class Cli:
             env["NACRA_TOKEN"] = token
         done = subprocess.run([NACRA, *args], env=env, capture_output=True, text=True, timeout=120)
         if check and done.returncode != 0:
-            raise AssertionError(
-                f"nacra {' '.join(args)} -> {done.returncode}\n{done.stdout}\n{done.stderr}"
-            )
+            raise AssertionError(f"nacra {' '.join(args)} -> {done.returncode}\n{done.stdout}\n{done.stderr}")
         return done
 
     def json(self, *args: str, token: str) -> Any:

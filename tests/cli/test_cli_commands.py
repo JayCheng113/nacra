@@ -683,9 +683,7 @@ def test_verdict_ratify_on_a_pending_proposal_says_propose_first(cli, fx) -> Non
         result = cli("verdict", "ratify", TRIAL, *args)
         assert result.exit_code == 1, result.output
         assert "is PENDING (no verdict yet): propose a verdict first" in result.stderr
-        assert (
-            f"nacra verdict propose {TRIAL} <VERDICT> --reason <why> --supersedes PENDING" in result.stderr
-        )
+        assert f"nacra verdict propose {TRIAL} <VERDICT> --reason <why> --supersedes PENDING" in result.stderr
         assert "--verdict PENDING to ratify" not in result.stderr
     assert "verdict_ratify" not in cli.api.names()  # refused before the server is asked
 

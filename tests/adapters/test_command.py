@@ -90,9 +90,7 @@ def test_success_env_cwd_and_credentials(tmp_path, base_env, make_trial, make_pa
     assert cls.kind is ClassKind.OK
     seen = json.loads((Path(params.output_dir) / "seen.json").read_text())
     assert seen["NACRA_TRIAL_ID"] == trial.id
-    assert (
-        seen["NACRA_KIND"] == "agent" and seen["NACRA_MODEL"] == "model-a" and seen["NACRA_TASK"] == "toy"
-    )
+    assert seen["NACRA_KIND"] == "agent" and seen["NACRA_MODEL"] == "model-a" and seen["NACRA_TASK"] == "toy"
     assert seen["NACRA_CONTAINER_LABEL"] == f"nacra.trial={trial.id}"
     assert seen["ARM_SETTING"] == "x"
     assert seen["cwd"] == str(task_dir)

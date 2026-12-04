@@ -27,9 +27,7 @@ def test_defaults_and_layout(nacra_home: Path) -> None:
 
 def test_file_and_env_overrides(nacra_home: Path) -> None:
     nacra_home.mkdir(parents=True)
-    (nacra_home / "config.yaml").write_text(
-        "server:\n  port: 9100\nworker:\n  work_dir: spool\n  slots: 4\n"
-    )
+    (nacra_home / "config.yaml").write_text("server:\n  port: 9100\nworker:\n  work_dir: spool\n  slots: 4\n")
     cfg = load_config(nacra_home, env={"NACRA_URL": "https://cp.example.org/"})
     assert cfg.server.port == 9100
     assert cfg.worker.work_dir == nacra_home / "spool" and cfg.worker.slots == 4
@@ -171,9 +169,7 @@ def test_query_memory_limit_refuses_non_ascii_digits(nacra_home: Path) -> None:
         em_space + "1GB",
         "1" + fullwidth_stop + "5GB",
     ):
-        (nacra_home / "config.yaml").write_text(
-            f"limits:\n  query_memory_limit: '{bad}'\n", encoding="utf-8"
-        )
+        (nacra_home / "config.yaml").write_text(f"limits:\n  query_memory_limit: '{bad}'\n", encoding="utf-8")
         with pytest.raises(InvalidRequest) as refused:
             load_config(nacra_home, env={})
         assert "expected a size with a unit" in str(refused.value), bad

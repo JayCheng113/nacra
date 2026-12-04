@@ -546,8 +546,7 @@ def _stored_brief(plane: ControlPlane, me: Principal, scope: str, only: str | No
     record = repo.campaign(only) if only is not None else None
     checkpoint, foreign = _last_checkpoint(plane, me, only, record)
     hints = [
-        f"wait for changes with events_wait(since_seq={cursor}) (CLI: nacra events --since {cursor} "
-        "--follow)"
+        f"wait for changes with events_wait(since_seq={cursor}) (CLI: nacra events --since {cursor} --follow)"
     ]
     if any(a.kind == "approval" for a in attention):
         hints.append("owner-class plans wait for a human: do not try to apply them another way")

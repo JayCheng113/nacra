@@ -52,8 +52,7 @@ def test_a_host_with_active_leases_cannot_be_forgotten(env: Env) -> None:
     with pytest.raises(Conflict) as caught:  # a live host: drain it instead
         env.api(ALICE).host_forget(host, env.op("host.forget"))
     assert (
-        "is active, not offline" in caught.value.message
-        and "nacra host drain" in caught.value.details["fix"]
+        "is active, not offline" in caught.value.message and "nacra host drain" in caught.value.details["fix"]
     )
     env.apply(spec(k=1))
     env.clock.advance(env.plane.config.leases.host_offline_after_s - 10)
