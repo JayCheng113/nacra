@@ -6,6 +6,12 @@ and a ``tests/mcp`` package could shadow the MCP SDK under other import modes.
 
 from __future__ import annotations
 
+import os
+
+# Typer forces a color terminal when GITHUB_ACTIONS, FORCE_COLOR or PY_COLORS is set, and the help
+# tests then see ANSI codes and boxes. It reads this at import, so set it before anything imports typer.
+os.environ["_TYPER_FORCE_DISABLE_TERMINAL"] = "1"
+
 from datetime import UTC, datetime
 from pathlib import Path
 
