@@ -75,11 +75,11 @@ def test_cli_stub_reports_version() -> None:
 def test_security_docs_say_when_own_hosts_only_binds_your_own_agents():
     """own_hosts_only is agent-writable and spec-droppable unless the home requires it: every doc
     that offers it as a guard says so."""
-    for doc in ("README.md", "AGENTS.md", "docs/INTERFACES.md", "docs/design.md"):
+    for doc in ("docs/OPERATOR_GUIDE.md", "AGENTS.md", "docs/INTERFACES.md", "docs/design.md"):
         text = " ".join((ROOT / doc).read_text(encoding="utf-8").split())
         at = text.index("own_hosts_only")
         assert "policies.required" in text[at - 600 : at + 900] or "required: {placement" in text, doc
-    readme = " ".join((ROOT / "README.md").read_text(encoding="utf-8").split())
+    readme = " ".join((ROOT / "docs" / "OPERATOR_GUIDE.md").read_text(encoding="utf-8").split())
     assert "Tasks are shared." in readme and "Owners can act as any user." in readme
 
 
@@ -87,7 +87,7 @@ def test_readme_restore_stops_workers_in_the_home_and_says_what_restart_grace_do
     """R5-NC-1, R5-CH-5, R5-NC-12: the restore steps stop the workers whose spool is inside the home
     before moving it and bring the spool back; the text says every restored lease gets one TTL
     (expired ones too) and then counts as an attempt; the fsck step names its exit status."""
-    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    readme = (ROOT / "docs" / "OPERATOR_GUIDE.md").read_text(encoding="utf-8")
     section = readme.split("## Backup and restore", 1)[1].split("\n## ", 1)[0]
     restore = " ".join(section[section.index("To restore") :].split())
     assert "runs trials in ~/.nacra/work" in readme
@@ -105,7 +105,14 @@ def test_readme_restore_stops_workers_in_the_home_and_says_what_restart_grace_do
     assert "also one whose time the clock already ended" in interfaces
 
 
-DOCS = ("README.md", "AGENTS.md", "docs/design.md", "docs/INTERFACES.md", "docs/architecture.md")
+DOCS = (
+    "README.md",
+    "docs/OPERATOR_GUIDE.md",
+    "AGENTS.md",
+    "docs/design.md",
+    "docs/INTERFACES.md",
+    "docs/architecture.md",
+)
 
 
 def test_documented_cli_flags_belong_to_their_command() -> None:

@@ -1,5 +1,6 @@
-"""The README (Sizing and Security notes) and INTERFACES say what the code does and give the figures
-of the latest soak: memory, waiting, the arena cap, the route table and how nacrad is reached."""
+"""The operator guide (``docs/OPERATOR_GUIDE.md``: Sizing and Security notes) and INTERFACES say
+what the code does and give the figures of the latest soak: memory, waiting, the arena cap, the
+route table and how nacrad is reached."""
 
 from __future__ import annotations
 
@@ -12,7 +13,7 @@ def _text(doc: str) -> str:
     return " ".join((ROOT / doc).read_text(encoding="utf-8").split())
 
 
-def _bullet(name: str, doc: str = "README.md") -> str:
+def _bullet(name: str, doc: str = "docs/OPERATOR_GUIDE.md") -> str:
     """The top-level bullet ``- **<name>:**`` (or ``- **<name>.**``) of ``doc``, with its
     sub-bullets, up to the next top-level bullet or heading, whitespace collapsed."""
     lines = (ROOT / doc).read_text(encoding="utf-8").splitlines()
@@ -89,7 +90,14 @@ def test_docs_state_no_route_count_that_differs_from_routes() -> None:
 
     from nacra.core.api import ROUTES
 
-    for doc in ("README.md", "AGENTS.md", "docs/INTERFACES.md", "docs/design.md", "docs/architecture.md"):
+    for doc in (
+        "README.md",
+        "docs/OPERATOR_GUIDE.md",
+        "AGENTS.md",
+        "docs/INTERFACES.md",
+        "docs/design.md",
+        "docs/architecture.md",
+    ):
         for count in re.findall(r"\b(\d+) (?:HTTP |/v1 )?routes\b", _text(doc)):
             assert int(count) == len(ROUTES), (doc, count, len(ROUTES))
     assert "one route per row of the table" in _text("docs/INTERFACES.md")
@@ -99,8 +107,8 @@ def test_docs_say_nacrad_speaks_plain_http_behind_a_tls_proxy() -> None:
     """R7 A5: the README said trials run on any host that reaches the daemon 'over HTTPS', but
     nacrad serves no TLS; the docs say it speaks plain HTTP on loopback and give a minimal TLS
     reverse proxy with server.public_url."""
-    readme = _text("README.md")
-    assert "can reach the daemon over HTTPS," not in readme
+    for doc in ("README.md", "docs/OPERATOR_GUIDE.md"):
+        assert "can reach the daemon over HTTPS," not in _text(doc)
     plain = _bullet("nacrad speaks plain HTTP")
     assert "serves no TLS" in plain and "reverse_proxy 127.0.0.1:7733" in plain
     assert "`server: {public_url: https://cp.example.org}`" in plain and "421" in plain
@@ -152,7 +160,7 @@ def test_sizing_notes_name_the_smallest_catalog_memory_limit() -> None:
 def test_readme_says_unused_mcp_sessions_are_checked_when_another_opens() -> None:
     """R10-SOAK-1 (round 10, C27): the README said a session with no request after its initialize
     ends at 120 s; it is ended only when another session opens, as INTERFACES says."""
-    readme = " ".join((ROOT / "README.md").read_text(encoding="utf-8").split())
+    readme = " ".join((ROOT / "docs" / "OPERATOR_GUIDE.md").read_text(encoding="utf-8").split())
     assert "`limits.mcp_session_unused_s` (120 s) old; both are checked when another session opens" in readme
     assert "checked when another session opens" in _text("docs/INTERFACES.md")
 

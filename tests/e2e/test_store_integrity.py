@@ -174,7 +174,7 @@ def test_the_documented_backup_procedure_restores_and_verifies(
 ) -> None:
     """NEW-3: the README's backup procedure, taken while nacrad runs, restores a home whose event
     chain, store and rebuilt catalog verify; what happened after the backup is gone."""
-    readme = (Path(__file__).resolve().parents[2] / "README.md").read_text()
+    readme = (Path(__file__).resolve().parents[2] / "docs" / "OPERATOR_GUIDE.md").read_text()
     section = readme.split("## Backup and restore", 1)[1].split("\n## ", 1)[0]
     for step in (
         ".backup(",

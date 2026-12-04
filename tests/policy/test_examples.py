@@ -44,7 +44,7 @@ def test_large_plan_example_fix_does_not_suggest_splitting() -> None:
     assert "split" not in rule.fix.lower() and "smaller" not in rule.fix.lower()
     text = rule.description
     assert "Example only." in text and "not totals" in text and "plan.create + plan.keep" in text
-    readme = " ".join((ROOT / "README.md").read_text().split())
+    readme = " ".join((ROOT / "docs" / "OPERATOR_GUIDE.md").read_text().split())
     assert "bounds one change, not the campaign" in readme and "plan.create + plan.keep" in readme
 
 

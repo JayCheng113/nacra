@@ -25,19 +25,22 @@ TERMINAL = {"committed", "cancelled", "failed", "quarantined"}
 
 
 def quick_start_block() -> str:
-    """The first ``bash`` block of the README's Quick start section."""
-    section = ROOT.joinpath("README.md").read_text(encoding="utf-8").split("## Quick start", 1)[1]
+    """The ``bash`` block of the README's Quickstart section that runs Nacra (the one after the
+    install block: it starts with ``nacra init``)."""
+    section = ROOT.joinpath("README.md").read_text(encoding="utf-8").split("## Quickstart", 1)[1]
     section = section.split("\n## ", 1)[0]
-    return section.split("```bash\n", 1)[1].split("\n```", 1)[0]
+    blocks = [b.split("\n```", 1)[0] for b in section.split("```bash\n")[1:]]
+    (block,) = [b for b in blocks if "\nnacra init " in "\n" + b]
+    return block
 
 
 def _script(block: str) -> str:
-    """The block, minus the install line (the test runs this checkout's ``nacra``), with the PID of
-    every background process recorded so the test stops exactly those."""
+    """The block (the test runs this checkout's ``nacra``), with the PID of every background
+    process recorded so the test stops exactly those."""
     lines = block.splitlines()
-    assert lines[0].startswith("uv tool install nacra")
+    assert not any(line.startswith(("uv tool install", "pip install")) for line in lines)
     out = ["set -euo pipefail"]
-    for line in lines[1:]:
+    for line in lines:
         command = line.split(" #", 1)[0].rstrip()
         if command.endswith("&"):
             line = f'{command} echo $! >> "$QS_PIDS"'
