@@ -327,6 +327,9 @@ class OpenEnvAdapter:
                 break
             time.sleep(0.25)
         facts["server_start_s"] = round(time.monotonic() - t0, 3)
+        if not up and self.cancelled.is_set():  # cancel() killed the server: not a start failure
+            self._stop_all()
+            return RunResult(duration_s=time.monotonic() - t0, cancelled=True)
         if not up:
             code = self.server.poll()
             self._stop_all()
@@ -400,6 +403,8 @@ class OpenEnvAdapter:
             if time.monotonic() >= deadline:
                 timed_out = True
                 break
+        # cancel() kills the driver itself, so the wait above can return before the flag is read
+        cancelled = cancelled or (not timed_out and self.cancelled.is_set())
         if timed_out or cancelled:
             _kill_group(self.driver, grace=2.0)
         facts["timed_out"], facts["cancelled"] = timed_out, cancelled
