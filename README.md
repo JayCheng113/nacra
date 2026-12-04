@@ -1,8 +1,9 @@
 <p align="center">
-  <img src="docs/assets/nacra-logo.png" alt="Nacra — Open-Source Control Plane for Agent Evaluation &amp; RL Environments" width="640">
+  <img src="docs/assets/readme/hero.gif" alt="Thousands of agent trials. Some crash, some leak, some cheat. The trials assemble into the Nacra nautilus: Nacra keeps the ledger." width="880">
 </p>
 
 <p align="center">
+  <a href="https://pypi.org/project/nacra/"><img src="https://img.shields.io/pypi/v/nacra?include_prereleases&label=PyPI&color=1F3BEA" alt="PyPI"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-0F4D92.svg" alt="License: Apache 2.0"></a>
   <img src="https://img.shields.io/badge/Python-3.11%2B-1D7A85.svg" alt="Python 3.11+">
   <img src="https://img.shields.io/badge/MCP-Native-23733B.svg" alt="MCP Native">
@@ -30,14 +31,47 @@
 
 Open-source infrastructure for GPU model serving ([vLLM](https://github.com/vllm-project/vllm), [SGLang](https://github.com/sgl-project/sglang)) and distributed RL training ([verl](https://github.com/volcengine/verl), [OpenRLHF](https://github.com/OpenRLHF/OpenRLHF), [AReaL](https://github.com/inclusionAI/AReaL), [slime](https://github.com/THUDM/slime)) has matured rapidly. Yet the layer that executes interactive agent environments at scale—scheduling trials across heterogeneous compute and sandboxes, isolating infrastructure faults from model failures, catching reward hacking, versioning tasks, preventing credential leaks, and turning raw trajectories into queryable training datasets—still relies on brittle shell scripts and ad hoc log folders.
 
-**Nacra** fills that gap with a single, deterministic, policy-neutral control plane:
+**Nacra** fills that gap with a single, deterministic, policy-neutral control plane. Every trial is accounted for:
 
-- **Deterministic state, never in an agent's context:** A single control-plane daemon (`nacrad`) backed by SQLite WAL and an append-only, BLAKE3 hash-chained event log owns all runs, leases, verdicts, and decisions. Idempotent `op_id` deduplication and fenced leases keep execution crash-safe.
-- **Uniform Human & AI Agent Control (CLI / HTTP / MCP):** Humans operate via the `nacra` CLI/HTTP API; AI coding agents (Claude Code, Codex, Gemini CLI) connect via a compact, role-filtered **22-tool MCP interface** with untrusted-text wrapping and **10 human-only ratification/approval gates**.
-- **Honest Verdicts & Reward-Hacking Remediation:** A six-state verdict machine (`GENUINE_PASS`, `GENUINE_FAIL`, `PENDING`, `VOID`, `INFRA`, `STALE`) enforces in code that infrastructure faults, voided exploits, and stale runs carry **`reward = None`** (never `0`). Combine deterministic human-authored [CEL](https://cel.dev) policies with MCP-connected LLM judge agents to detect, quarantine, and patch reward hacking end to end.
-- **Git-Subtree Task Versioning:** Tasks live in a bare Git repository decomposed into logical subtrees. Editing a task's test suite automatically marks dependent historical trials `STALE`, while editing reference solutions preserves valid agent evidence.
-- **Secret-Scrubbed, Seekable Rollout Storage:** Workers inject leased credentials into read-only `tmpfs`, scrub spools against multi-encoding secret canaries before upload, pack rollouts into seekable `tar.zst` + BLAKE3 CAS bundles over [Apache OpenDAL](https://opendal.apache.org/) (local FS, S3, R2, GCS, B2), and materialize a rebuildable **Parquet / DuckDB** catalog.
-- **Zero-Fork Native Adapters:** Ships native built-in JSON-RPC 2.0 adapters for **[Harbor](https://github.com/laude-institute/harbor)**, **[OpenEnv](https://github.com/meta-pytorch/OpenEnv)**, **[NVIDIA NeMo Gym](https://github.com/NVIDIA-NeMo/Gym)**, and arbitrary shell commands—plus a 294-LOC zero-dependency Python SDK (`nacra.sdk`) for custom harnesses.
+<table>
+  <tr>
+    <td width="50%"><img src="docs/assets/readme/fault-tolerance.gif" alt="Three worker lanes; worker 2 is killed, its trial hops to worker 3 under epoch 5 and commits once, while the stale epoch-4 commit is refused." width="100%"></td>
+    <td width="50%">
+      <h3>Workers fail. Trials don't.</h3>
+      <b>Deterministic state, never in an agent's context.</b> A single control-plane daemon (<code>nacrad</code>) backed by SQLite WAL and an append-only, BLAKE3 hash-chained event log owns all runs, leases, verdicts, and decisions. Idempotent <code>op_id</code> deduplication and fenced leases keep execution crash-safe: a killed worker's trial is requeued under a new epoch and the stale commit is refused.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/assets/readme/secret-scrubbing.gif" alt="A stream of rollout data passes a scrubber; one leaked API key is caught and quarantined on the worker, and 0 secret bytes are uploaded." width="100%"></td>
+    <td width="50%">
+      <h3>Secrets stay on the worker.</h3>
+      <b>Secret-scrubbed, seekable rollout storage.</b> Workers inject leased credentials into read-only <code>tmpfs</code>, scrub spools against multi-encoding secret canaries (raw, URL, hex, base64) before upload, pack rollouts into seekable <code>tar.zst</code> + BLAKE3 CAS bundles over <a href="https://opendal.apache.org/">Apache OpenDAL</a> (local FS, S3, R2, GCS, B2), and materialize a rebuildable <b>Parquet / DuckDB</b> catalog.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/assets/readme/task-versioning.gif" alt="A 12 by 3 trial matrix; editing the tests subtree of one task marks only its 3 trials stale while 33 stay untouched." width="100%"></td>
+    <td width="50%">
+      <h3>Edit one test. Only its trials go stale.</h3>
+      <b>Git-subtree task versioning.</b> Tasks live in a bare Git repository decomposed into logical subtrees. Editing a task's test suite automatically marks dependent historical trials <code>STALE</code>, while editing reference solutions preserves valid agent evidence.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/assets/readme/reward-hack-audit.gif" alt="Reward bars built from trial squares; one suspiciously tall pass is targeted and voided, its reward becoming None." width="100%"></td>
+    <td width="50%">
+      <h3>Reward hacks get voided.</h3>
+      <b>Honest verdicts and reward-hacking remediation.</b> A six-state verdict machine (<code>GENUINE_PASS</code>, <code>GENUINE_FAIL</code>, <code>PENDING</code>, <code>VOID</code>, <code>INFRA</code>, <code>STALE</code>) enforces in code that infrastructure faults, voided exploits, and stale runs carry <b><code>reward = None</code></b> (never <code>0</code>). Combine deterministic human-authored <a href="https://cel.dev">CEL</a> policies with MCP-connected LLM judge agents to detect, quarantine, and patch reward hacking end to end.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/assets/readme/agent-access.gif" alt="An agent sends run and query requests through a gate to nacrad; its ratify requests are denied, and only the human owner ratifies." width="100%"></td>
+    <td width="50%">
+      <h3>Agents drive. Humans ratify.</h3>
+      <b>Uniform human and AI-agent control (CLI / HTTP / MCP).</b> Humans operate via the <code>nacra</code> CLI/HTTP API; AI coding agents (Claude Code, Codex, Gemini CLI) connect via a compact, role-filtered <b>22-tool MCP interface</b> with untrusted-text wrapping and <b>10 human-only ratification/approval gates</b>.
+    </td>
+  </tr>
+</table>
+
+**Zero-fork native adapters.** Nacra ships built-in JSON-RPC 2.0 adapters for **[Harbor](https://github.com/laude-institute/harbor)**, **[OpenEnv](https://github.com/meta-pytorch/OpenEnv)**, **[NVIDIA NeMo Gym](https://github.com/NVIDIA-NeMo/Gym)**, and arbitrary shell commands, plus a 294-LOC zero-dependency Python SDK (`nacra.sdk`) for custom harnesses.
 
 ---
 
@@ -64,7 +98,11 @@ Runs locally on macOS or Linux with Python 3.11+ and `git`—no GPU, no containe
 ### 1. Install
 
 ```bash
-# Using uv (recommended)
+# From PyPI (current release is a pre-release, hence --prerelease / --pre)
+uv tool install --prerelease allow nacra
+# or: pip install --pre nacra
+
+# Or the latest main from GitHub
 uv tool install git+https://github.com/mendotaAI/nacra.git
 
 # Or from a local clone for development
