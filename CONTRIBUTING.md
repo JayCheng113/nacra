@@ -24,6 +24,18 @@ uv run pytest -q
 
 CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs the same checks on Linux with Python 3.11, 3.12 and 3.13 for every push to `main` and every pull request. The tests need `git` 2.40 or newer.
 
+## Releasing
+
+1. Set `version` in `pyproject.toml` (for example `0.1.0`, or `0.2.0rc1` for a pre-release) and merge that to `main`.
+2. Tag the merge commit with the same version and push the tag:
+
+   ```bash
+   git tag v0.1.0
+   git push origin v0.1.0
+   ```
+
+[`.github/workflows/release.yml`](.github/workflows/release.yml) then runs the full CI, checks that the tag matches `pyproject.toml`, builds the wheel and sdist, publishes them to PyPI through Trusted Publishing, and creates a GitHub release with generated notes. No PyPI token is stored in the repository. PyPI never accepts the same version twice, so a failed or wrong release is fixed with a new version.
+
 ## Design Principles
 
 Please review [docs/design.md](docs/design.md) and [docs/architecture.md](docs/architecture.md) before proposing architectural changes. Key invariants we preserve across all PRs:
