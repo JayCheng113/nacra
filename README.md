@@ -4,6 +4,7 @@
 
 <p align="center">
   <a href="https://pypi.org/project/nacra/"><img src="https://img.shields.io/pypi/v/nacra?include_prereleases&label=PyPI&color=1F3BEA" alt="PyPI"></a>
+  <a href="https://github.com/mendotaAI/nacra/actions/workflows/ci.yml"><img src="https://github.com/mendotaAI/nacra/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-0F4D92.svg" alt="License: Apache 2.0"></a>
   <img src="https://img.shields.io/badge/Python-3.11%2B-1D7A85.svg" alt="Python 3.11+">
   <img src="https://img.shields.io/badge/MCP-Native-23733B.svg" alt="MCP Native">

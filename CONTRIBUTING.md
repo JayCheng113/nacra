@@ -22,6 +22,8 @@ uv run ruff format --check src tests
 uv run pytest -q
 ```
 
+CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs the same checks on Linux with Python 3.11, 3.12 and 3.13 for every push to `main` and every pull request. The tests need `git` 2.40 or newer.
+
 ## Design Principles
 
 Please review [docs/design.md](docs/design.md) and [docs/architecture.md](docs/architecture.md) before proposing architectural changes. Key invariants we preserve across all PRs:
