@@ -807,6 +807,9 @@ _RE2_META = frozenset(b"\\^$.|?*+()[]{}")
 # Sound RE2 superset prefilters keyed by each built-in TokenPattern.regex. Every match of the
 # pattern's full Python regex contains a match of its prefilter (with at most `pattern.lead` bytes
 # before the prefilter start); RE2 hits are always verified by the exact Python regex and checks.
+# Whitespace is spelled `_WS`, never `\s`: RE2's `\s` leaves out the vertical tab (0x0B) that
+# Python's bytes `\s` matches, so a key after a `\v` would slip past the prefilter.
+_WS = rb"[\t\n\x0b\f\r ]"
 _BUILTIN_RE2_PREFILTERS: dict[str, bytes] = {
     p.regex: expr
     for p, expr in zip(
@@ -818,11 +821,17 @@ _BUILTIN_RE2_PREFILTERS: dict[str, bytes] = {
             rb"ya29\.[A-Za-z0-9_-]{20}",
             rb"1//0[A-Za-z0-9_-]{30}",
             rb"AIza[0-9A-Za-z_-]{35}",
-            rb"""refresh_token["']?\s{0,8}[:=]\s{0,8}["']?[A-Za-z0-9._~+/=-]{16}""",
+            rb"""refresh_token["']?""" + _WS + rb"{0,8}[:=]" + _WS + rb"""{0,8}["']?[A-Za-z0-9._~+/=-]{16}""",
             rb"(?:AKIA|ASIA)[0-9A-Z]{16}",
             rb"(?:gh[pousr]_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{22})",
             rb"xox[abcepsro]-[0-9]{1,20}-",
-            rb"(?i:authorization)[\"']?\s{0,8}[:=]\s{0,8}[\"']?(?i:bearer)\s{1,8}[A-Za-z0-9._~+/-]{20}",
+            rb"(?i:authorization)[\"']?"
+            + _WS
+            + rb"{0,8}[:=]"
+            + _WS
+            + rb"{0,8}[\"']?(?i:bearer)"
+            + _WS
+            + rb"{1,8}[A-Za-z0-9._~+/-]{20}",
             rb"-----BEGIN (?:[A-Z0-9]+ ){0,4}PRIVATE KEY-----",
             rb"eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}",
         ),

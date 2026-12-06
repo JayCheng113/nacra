@@ -581,6 +581,9 @@ def cel_type_name(value: Any) -> str:
 # ===================================================================================== evaluation
 
 _BASE_WITH_COMPARISONS: dict[str, CelFunction] = {**base_functions, **COMPARISONS}
+_INTERPRETER_NAMES: frozenset[str] = frozenset({*_BASE_WITH_COMPARISONS, "google"})
+"""Bare names cel-python resolves without a variable (``int``, ``string``, ``type``, the ``google``
+package): an expression naming one runs on the interpreter."""
 _LITERAL_EVAL = Evaluator(lark.Tree("root", []), _QuietActivation())
 _PASSTHROUGH_NODES = frozenset(
     {
@@ -701,10 +704,12 @@ def _compile_node(node: lark.Tree) -> _FastFn | None:
 
     if data == "ident" and len(children) == 1 and isinstance(children[0], lark.Token):
         name = str(children[0])
+        if name in _INTERPRETER_NAMES:  # a type, function or package cel-python resolves itself
+            return None
 
         def _ident(
             vars_: Mapping[str, Any],
-            _f: Mapping[str, CelFunction],
+            funcs: Mapping[str, CelFunction],
             budget: CelBudget,
             n: str = name,
             s: int = steps,
@@ -712,6 +717,9 @@ def _compile_node(node: lark.Tree) -> _FastFn | None:
             budget.charge(s)
             val = vars_.get(n, _MISSING)
             if val is _MISSING:
+                fn = funcs.get(n)  # cel-python falls back to the functions for a name with no variable
+                if fn is not None:
+                    return fn
                 return CELEvalError(
                     f"undeclared reference to {n!r} (in activation 'Activation(...)')", KeyError, (n,)
                 )

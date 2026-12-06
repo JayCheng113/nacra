@@ -560,3 +560,32 @@ def test_compiled_fast_evaluator_matches_interpreted_runner(monkeypatch: pytest.
             slow_res = ("err", type(exc))
         monkeypatch.undo()
         assert fast_res == slow_res, (source, fast_res, slow_res)
+
+
+def test_names_cel_resolves_without_a_variable_match_the_interpreter(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Type names, built-in functions and extension functions written as bare names (``type(x) ==
+    int``) evaluate the same on the compiled path as on cel-python's interpreter."""
+    from nacra.policy import cel
+
+    ctx = {"params": cel.to_cel({"x": 1, "s": "abc"})}
+    fns = {"arm": cel.arm_function({"a": cel.to_cel({"genuine": 2})})}
+    for source in (
+        "type(1) == int",
+        "type(params.x) == int",
+        "type(params.s) == string",
+        "type(params.x) == uint",
+        "null_type == null_type",
+        "arm == arm",
+        "nope == 1",
+    ):
+        ast = cel.parse(source)
+        results = []
+        for interpreted in (False, True):
+            if interpreted:
+                monkeypatch.setattr(cel, "_get_fast", lambda _a: None)
+            try:
+                results.append(("ok", cel.run(ast, ctx, fns)))
+            except cel.CELEvalError as exc:
+                results.append(("err", type(exc)))
+            monkeypatch.undo()
+        assert results[0] == results[1], (source, results)
